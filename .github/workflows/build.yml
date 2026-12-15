@@ -1,0 +1,35 @@
+name: Build & Test
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: Speedtest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ZIP entpacken
+        working-directory: .
+        run: unzip -q -o Speedtest.zip
+
+      - name: Xcode-Version
+        run: xcodebuild -version
+
+      - name: Unit-Tests (Simulator)
+        run: bash scripts/test.sh
+
+      - name: Unsignierte IPA bauen
+        run: bash scripts/build_ipa.sh
+
+      - name: IPA hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Speedtest-unsigned-ipa
+          path: Speedtest/build/Speedtest-unsigned.ipa
+          if-no-files-found: error
